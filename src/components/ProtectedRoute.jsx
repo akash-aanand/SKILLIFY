@@ -1,66 +1,55 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, Navigate } from 'react-router-dom';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Sidebar, Navbar } from './Layout';
-import { NotificationProvider } from '../context/NotificationContext';
+import { PageFade } from './ui/MotionPrimitives';
 
 export const AppLayout = () => {
   const { user } = useAuth();
+  const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
-
-  // Close the mobile drawer when clicking the overlay or outside the sidebar
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
 
   useEffect(() => {
-    if (!isMounted) return;
     const handleKey = (e) => {
       if (e.key === 'Escape') setMobileOpen(false);
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, [isMounted]);
+  }, []);
 
   if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <NotificationProvider>
-      <div className="min-h-screen bg-page">
-        {/* Backdrop for the mobile drawer */}
-        {mobileOpen && (
-          <div
-            className="fixed inset-0 z-[35] bg-black/40 backdrop-blur-sm sm:hidden"
-            onClick={() => setMobileOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-
-        <Sidebar
-          collapsed={collapsed}
-          setCollapsed={setCollapsed}
-          mobileOpen={mobileOpen}
-          onNavigate={() => setMobileOpen(false)}
+    <div className="min-h-screen bg-page">
+      {mobileOpen && (
+        <div
+          className="fixed inset-0 z-[35] bg-black/40 backdrop-blur-sm sm:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
         />
+      )}
 
-        {/* Content area: no left padding on mobile/lg and below, padded by sidebar width on lg+ */}
-        <div className="lg:pl-64 transition-[padding] duration-300">
-          <Navbar
-            collapsed={collapsed}
-            onMenuClick={() => setMobileOpen(true)}
-          />
-          <main className="pt-20 pb-12 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
+      <Sidebar
+        collapsed={collapsed}
+        setCollapsed={setCollapsed}
+        mobileOpen={mobileOpen}
+        onNavigate={() => setMobileOpen(false)}
+      />
+
+      <div className={`${collapsed ? 'sm:pl-20' : 'sm:pl-64'} transition-[padding] duration-300`}>
+        <Navbar collapsed={collapsed} onMenuClick={() => setMobileOpen(true)} />
+        <main className="pt-20 pb-12 px-4 sm:px-6 lg:px-8 max-w-[1600px] mx-auto">
+          <PageFade routeKey={location.pathname}>
             <Outlet />
-          </main>
-        </div>
+          </PageFade>
+        </main>
       </div>
-    </NotificationProvider>
+    </div>
   );
 };
 
-export const ProtectedRoute = ({ allowedRoles }) => {
+export const ProtectedRoute = ({ allowedRoles, children }) => {
   const { user } = useAuth();
 
   if (!user) return <Navigate to="/login" replace />;
@@ -68,5 +57,5 @@ export const ProtectedRoute = ({ allowedRoles }) => {
     return <Navigate to="/403" replace />;
   }
 
-  return <Outlet />;
+  return children || <Outlet />;
 };

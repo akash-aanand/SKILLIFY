@@ -43,7 +43,7 @@ export const authService = {
     if (USE_MOCK) return mockBackend.register(data);
     const res = await api.post('/auth/register', data);
     return res.data;
-  }
+  },
 };
 
 export const profileService = {
@@ -56,7 +56,7 @@ export const profileService = {
     if (USE_MOCK) return mockBackend.updateProfile(id, data);
     const res = await api.put(`/profile/${id}`, data);
     return res.data;
-  }
+  },
 };
 
 export const skillService = {
@@ -79,7 +79,7 @@ export const skillService = {
     if (USE_MOCK) return mockBackend.deleteSkill(id);
     const res = await api.delete(`/skills/${id}`);
     return res.data;
-  }
+  },
 };
 
 export const certificationService = {
@@ -102,7 +102,12 @@ export const certificationService = {
     if (USE_MOCK) return mockBackend.deleteCertification(id);
     const res = await api.delete(`/certifications/${id}`);
     return res.data;
-  }
+  },
+  sendReminder: async (certId, senderName) => {
+    if (USE_MOCK) return mockBackend.sendCertReminder(certId, senderName);
+    const res = await api.post(`/certifications/${certId}/remind`, { senderName });
+    return res.data;
+  },
 };
 
 export const trainingService = {
@@ -110,7 +115,42 @@ export const trainingService = {
     if (USE_MOCK) return mockBackend.getCourses();
     const res = await api.get('/training/courses');
     return res.data;
-  }
+  },
+  addCourse: async (data) => {
+    if (USE_MOCK) return mockBackend.addCourse(data);
+    const res = await api.post('/training/courses', data);
+    return res.data;
+  },
+  updateCourse: async (id, data) => {
+    if (USE_MOCK) return mockBackend.updateCourse(id, data);
+    const res = await api.put(`/training/courses/${id}`, data);
+    return res.data;
+  },
+  deleteCourse: async (id) => {
+    if (USE_MOCK) return mockBackend.deleteCourse(id);
+    const res = await api.delete(`/training/courses/${id}`);
+    return res.data;
+  },
+  getAssignments: async (userId) => {
+    if (USE_MOCK) return mockBackend.getAssignments(userId);
+    const res = await api.get('/assignments', { params: { userId } });
+    return res.data;
+  },
+  recommendCourse: async (payload) => {
+    if (USE_MOCK) return mockBackend.recommendCourse(payload);
+    const res = await api.post('/assignments/recommend', payload);
+    return res.data;
+  },
+  enrollCourse: async (courseId, userId) => {
+    if (USE_MOCK) return mockBackend.enrollCourse(courseId, userId);
+    const res = await api.post('/assignments', { courseId, userId });
+    return res.data;
+  },
+  updateAssignmentProgress: async (assignmentId, progress) => {
+    if (USE_MOCK) return mockBackend.updateAssignmentProgress(assignmentId, progress);
+    const res = await api.put(`/assignments/${assignmentId}`, { progress });
+    return res.data;
+  },
 };
 
 export const notificationService = {
@@ -126,9 +166,9 @@ export const notificationService = {
   },
   markAllRead: async (userId) => {
     if (USE_MOCK) return mockBackend.markAllNotificationsRead(userId);
-    const res = await api.put(`/notifications/read-all`, { userId });
+    const res = await api.put('/notifications/read-all', { userId });
     return res.data;
-  }
+  },
 };
 
 export const adminService = {
@@ -151,7 +191,75 @@ export const adminService = {
     if (USE_MOCK) return mockBackend.updateEmployeeStatus(id, status);
     const res = await api.put(`/admin/employees/${id}/status`, { status });
     return res.data;
-  }
+  },
+  getCategories: async () => {
+    if (USE_MOCK) return mockBackend.getCategories();
+    const res = await api.get('/admin/categories');
+    return res.data;
+  },
+  addCategory: async (type, name) => {
+    if (USE_MOCK) return mockBackend.addCategory(type, name);
+    const res = await api.post('/admin/categories', { type, name });
+    return res.data;
+  },
+  updateCategory: async (type, id, name) => {
+    if (USE_MOCK) return mockBackend.updateCategory(type, id, name);
+    const res = await api.put(`/admin/categories/${id}`, { type, name });
+    return res.data;
+  },
+  deleteCategory: async (type, id) => {
+    if (USE_MOCK) return mockBackend.deleteCategory(type, id);
+    const res = await api.delete(`/admin/categories/${id}`, { params: { type } });
+    return res.data;
+  },
+  getCertCatalogue: async () => {
+    if (USE_MOCK) return mockBackend.getCertCatalogue();
+    const res = await api.get('/admin/cert-catalogue');
+    return res.data;
+  },
+  addCertCatalogueItem: async (item) => {
+    if (USE_MOCK) return mockBackend.addCertCatalogueItem(item);
+    const res = await api.post('/admin/cert-catalogue', item);
+    return res.data;
+  },
+  updateCertCatalogueItem: async (id, item) => {
+    if (USE_MOCK) return mockBackend.updateCertCatalogueItem(id, item);
+    const res = await api.put(`/admin/cert-catalogue/${id}`, item);
+    return res.data;
+  },
+  deleteCertCatalogueItem: async (id) => {
+    if (USE_MOCK) return mockBackend.deleteCertCatalogueItem(id);
+    const res = await api.delete(`/admin/cert-catalogue/${id}`);
+    return res.data;
+  },
+  saveRoleRequirements: async (roleKey, items) => {
+    if (USE_MOCK) return mockBackend.saveRoleRequirements(roleKey, items);
+    const res = await api.put(`/admin/role-requirements/${encodeURIComponent(roleKey)}`, { items });
+    return res.data;
+  },
+  deleteRoleRequirements: async (roleKey) => {
+    if (USE_MOCK) return mockBackend.deleteRoleRequirements(roleKey);
+    const res = await api.delete(`/admin/role-requirements/${encodeURIComponent(roleKey)}`);
+    return res.data;
+  },
+  updateAlertRules: async (rules) => {
+    if (USE_MOCK) return mockBackend.updateAlertRules(rules);
+    const res = await api.put('/admin/alert-rules', rules);
+    return res.data;
+  },
+  resetDemoData: async () => {
+    if (USE_MOCK) return mockBackend.resetDemoData();
+    const res = await api.post('/admin/reset-demo');
+    return res.data;
+  },
+};
+
+export const supportService = {
+  createTicket: async (ticket) => {
+    if (USE_MOCK) return mockBackend.createSupportTicket(ticket);
+    const res = await api.post('/support/tickets', ticket);
+    return res.data;
+  },
 };
 
 export default api;

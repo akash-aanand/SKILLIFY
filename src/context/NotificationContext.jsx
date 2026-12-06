@@ -1,46 +1,52 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 import { notificationService } from '../services/api';
 import { useAuth } from './AuthContext';
+import { useData } from './DataContext';
 
-const NotificationContext = createContext();
+const NotificationContext = createContext(null);
 
 export const NotificationProvider = ({ children }) => {
   const { user } = useAuth();
-  const [notifications, setNotifications] = useState([]);
+  const { state } = useData();
   const [loading, setLoading] = useState(false);
 
-  const fetchNotifications = async () => {
+  const notifications = useMemo(() => {
+    if (!user) return [];
+    return (state.notifications || [])
+      .filter((n) => n.userId === user.id)
+      .sort((a, b) => new Date(b.createdAt || b.date) - new Date(a.createdAt || a.date));
+  }, [state.notifications, user]);
+
+  const markAsRead = async (id) => {
+    await notificationService.markRead(id);
+  };
+
+  const markAllAsRead = async () => {
     if (!user) return;
     setLoading(true);
     try {
-      const data = await notificationService.getNotifications(user.id);
-      setNotifications(data);
-    } catch (err) {
-      console.error(err);
+      await notificationService.markAllRead(user.id);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    fetchNotifications();
-  }, [user]);
-
-  const markAsRead = async (id) => {
-    await notificationService.markRead(id);
-    setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
-  };
-
-  const markAllAsRead = async () => {
-    if (!user) return;
-    await notificationService.markAllRead(user.id);
-    setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
-  };
-
-  const unreadCount = notifications.filter(n => !n.isRead).length;
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => !(n.read ?? n.isRead)).length,
+    [notifications]
+  );
 
   return (
-    <NotificationContext.Provider value={{ notifications, unreadCount, markAsRead, markAllAsRead, refresh: fetchNotifications, loading }}>
+    <NotificationContext.Provider
+      value={{
+        notifications,
+        unreadCount,
+        markAsRead,
+        markAllAsRead,
+        refresh: () => {},
+        loading,
+      }}
+    >
       {children}
     </NotificationContext.Provider>
   );

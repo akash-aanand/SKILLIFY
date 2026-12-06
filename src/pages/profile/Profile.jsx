@@ -156,9 +156,11 @@ const Profile = () => {
                 )}
               </div>
               <button
+                type="button"
+                aria-label="Upload profile avatar"
                 onClick={() => document.getElementById('avatar-upload').click()}
                 disabled={isUploading}
-                className={`absolute bottom-1 right-1 p-2.5 rounded-full shadow-lg border border-border text-primary-600 hover:bg-primary-50 transition-all flex items-center justify-center ${
+                className={`absolute bottom-1 right-1 p-2.5 rounded-full shadow-lg border border-border text-primary-600 hover:bg-primary-50 transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
                   isUploading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-primary-600 hover:text-white'
                 }`}
               >
@@ -274,8 +276,9 @@ const Profile = () => {
               />
               <button
                 type="button"
+                aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
                 onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                className="absolute right-3 top-[14px] text-muted hover:text-ink"
+                className="absolute right-3 top-[10px] text-muted hover:text-ink rounded p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
               >
                 {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -293,8 +296,9 @@ const Profile = () => {
               />
               <button
                 type="button"
+                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
                 onClick={() => setShowNewPassword(!showNewPassword)}
-                className="absolute right-3 top-[14px] text-muted hover:text-ink"
+                className="absolute right-3 top-[10px] text-muted hover:text-ink rounded p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
               >
                 {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -312,8 +316,9 @@ const Profile = () => {
               />
               <button
                 type="button"
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-[14px] text-muted hover:text-ink"
+                className="absolute right-3 top-[10px] text-muted hover:text-ink rounded p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
               >
                 {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

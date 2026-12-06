@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { GraduationCap, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { GraduationCap, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { Input, Button } from '../../components/ui/FormInputs';
 import toast from 'react-hot-toast';
@@ -119,8 +119,9 @@ const Login = () => {
               />
               <button
                 type="button"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-[34px] text-muted hover:text-ink"
+                className="absolute right-3 top-[34px] text-muted hover:text-ink rounded p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -131,9 +132,13 @@ const Login = () => {
                 <input type="checkbox" {...register('rememberMe')} className="w-4 h-4 rounded border-border text-primary-600 focus:ring-primary-500" />
                 <span className="text-sm text-muted">Remember me</span>
               </label>
-              <Link to="/forgot-password" size="sm" className="text-sm font-medium text-primary-600 hover:text-primary-700">
+              <button
+                type="button"
+                onClick={() => toast('Demo mode: click one of the role buttons below to populate credentials.')}
+                className="text-sm font-medium text-primary-600 hover:text-primary-700"
+              >
                 Forgot password?
-              </Link>
+              </button>
             </div>
 
             <Button type="submit" className="w-full" loading={loading}>
@@ -161,10 +166,7 @@ const Login = () => {
           </div>
 
           <p className="text-center text-sm text-muted">
-            Don't have an account?{' '}
-            <Link to="/register" className="font-semibold text-primary-600 hover:text-primary-700 underline underline-offset-4">
-              Register here
-            </Link>
+            Demo environment — select any role chip above or ask HR/Admin to onboard your account.
           </p>
         </div>
       </div>
